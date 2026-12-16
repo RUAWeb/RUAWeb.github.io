@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="img-src 'self' data: https://peaceful-world-x.github.io https://visitor-badge.laobi.icu; media-src 'self' https://peaceful-world-x.github.io; font-src 'self'"
+    />
+    <title>RUAWeb · Dual-arm workspace</title>
+    <script>
+      // Read before stylesheets to avoid a bright first frame when returning to dark mode.
+      try {
+        if (localStorage.getItem('ruaweb-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="wrist.css" />
+    <link rel="icon" href="icon.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img width="35" height="35" src="icon.svg" />
+        <b>RUA<span>Web</span></b>
+        <i></i>
+        <span id="workspaceTitle">双臂仿真控制台</span>
+      </div>
+      <div class="line">
+        <span class="chip" id="socket">正在连接</span>
+        <span class="model">RoboDojo　·　ARX X5 × 2</span>
+        <div class="appearance" role="group" aria-label="外观">
+          <button type="button" data-scheme="light" title="亮色模式" aria-label="亮色模式">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path
+                d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+              />
+            </svg>
+          </button>
+          <button type="button" data-scheme="dark" title="暗色模式" aria-label="暗色模式">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.8 13.4A9 9 0 0 1 10.6 3.2 9 9 0 1 0 20.8 13.4Z" />
+            </svg>
+          </button>
+        </div>
+        <div class="language">
+          <button data-lang="en">EN</button>
+          <button data-lang="zh">中文</button>
+        </div>
+        <button id="keyConfig" aria-label="快捷键">⌨　快捷键</button>
+        <button id="help">?　操作说明</button>
+        <span id="visits" title="页面访问次数">
+          <img
+            id="visitBadge"
+            src="https://visitor-badge.laobi.icu/badge?page_id=Peaceful-World-X.RUAWeb&amp;left_text=visits&amp;left_color=%236B5B52&amp;right_color=%23D97757"
+            alt="Visits"
+            height="20"
+            referrerpolicy="no-referrer"
+          />
+        </span>
+        <a
+          id="star"
+          href="https://github.com/Peaceful-World-X/RUAWeb"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="在 GitHub 打开 RUAWeb 并收藏 Star"
+        >
+          <svg
+            class="repo-star"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="#E8C99C"
+            stroke="#9B7145"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="m12 2.6 2.9 6 6.6.95-4.75 4.63 1.12 6.57L12 17.65l-5.87 3.1 1.12-6.57L2.5 9.55l6.6-.95Z" />
+          </svg>
+          <span class="repo-name"><span class="repo-owner">Peaceful-World-X / </span>RUAWeb</span>
+          <span id="starCount" hidden></span>
+        </a>
+      </div>
+    </header>
+    <main>
+      <div id="previewNotice" class="previewNotice" role="status" hidden>
+        <span class="previewTag">静态预览</span>
+        <span class="previewCopy">当前网页未连接后台仿真模型服务，以下展示默认三视角预览图，支持切换界面、缩放测距、任务浏览与控制面板试操作；如需驱动真实仿真，请本地部署后启动：</span>
+        <code class="previewCmd">bash console.sh start</code>
+        <a
+          id="previewGuide"
+          href="https://github.com/Peaceful-World-X/RUAWeb#quick-start"
+          target="_blank"
+          rel="noopener"
+        >本地部署指南 ↗</a>
+      </div>
+      <section class="bar">
+        <button id="pick" class="accent">▦　选择任务</button>
+        <strong id="task">等待选择</strong>
+        <span class="chip" id="rule">自由练习</span>
+        <button id="reset">↻　重置</button>
+        <div class="spacer"></div>
+        <select id="clock" aria-label="运行模式">
+          <option value="step">单步模式</option>
+          <option value="auto">连续模式</option>
+        </select>
+        <button id="advance">推进 ▷</button>
+        <button id="pause">Ⅱ　暂停</button>
+      </section>
+      <section id="workspace">
+        <div class="left">
+          <div class="card view">
+            <div class="line heading">
+              <h2><i class="dot"></i>实时观测</h2>
+              <span class="mono" id="stamp">等待画面</span>
+              <span id="gridSlot">
+                <span id="gridTools">
+                  <label class="gridToggle" title="主视图测量参考平面">
+                    <input type="checkbox" id="gridToggle" />
+                    <span>网格</span>
+                  </label>
+                  <select id="gridPlane" aria-label="测量平面" hidden>
+                    <option value="auto">跟随控制</option>
+                    <option value="left">左腕</option>
+                    <option value="right">右腕</option>
+                    <option value="table">桌面</option>
+                  </select>
+                  <span id="gridInfo" hidden></span>
+                </span>
+              </span>
+              <button class="light" id="detail">任务详情 ↗</button>
+            </div>
+            <div class="screens">
+              <figure>
+                <canvas width="640" height="480"></canvas>
+                <figcaption>01　头部主视角</figcaption>
+                <div class="headBounds">
+                  <div id="gridArea">
+                    <span id="gridXY" hidden></span>
+                  </div>
+                </div>
+                <div id="loading" hidden>
+                  <div class="loader"></div>
+                  <strong id="loadStage" role="status"></strong>
+                  <time id="loadTime"></time>
+                </div>
+              </figure>
+              <figure>
+                <canvas width="640" height="480"></canvas>
+                <figcaption>02　左腕</figcaption>
+              </figure>
+              <figure>
+                <canvas width="640" height="480"></canvas>
+                <figcaption>03　右腕</figcaption>
+              </figure>
+            </div>
+            <div class="taskStrip">
+              <span class="duration">
+                <span>本次耗时</span>
+                <b id="elapsed">—</b>
+              </span>
+              <div class="taskMetrics">
+                <b id="result">等待反馈</b>
+                <b id="score" title="官方评分">—</b>
+                <span>指令 <b id="count">—</b></span>
+                <span>步 <b id="used">—</b></span>
+                <span id="stageMetric" hidden>阶段 <b id="stageCount">—</b></span>
+              </div>
+            </div>
+            <div id="states"><div id="poseLine"></div></div>
+          </div>
+        </div>
+        <aside class="card">
+          <div class="line heading">
+            <h2>末端控制</h2>
+            <div class="worldNote"><strong>世界坐标系</strong>+X 右　+Y 前　+Z 上</div>
+          </div>
+          <div
+            class="seg inputModes"
+            id="inputModes"
+            role="group"
+            aria-label="控制方式"
+            data-mode="keys"
+          >
+            <button data-input="keys" aria-pressed="true" class="on">
+              <b>1D</b>
+              <span>按键</span>
+            </button>
+            <button data-input="pad" aria-pressed="false">
+              <b>2D</b>
+              <span>坐标板</span>
+            </button>
+            <button data-input="vector" aria-pressed="false">
+              <b>6D</b>
+              <span>向量</span>
+            </button>
+          </div>
+          <fieldset id="controls" disabled>
+            <div class="line title"><h3>快捷步长</h3></div>
+            <div id="sliders">
+              <div class="slider">
+                <label for="distanceRange">平移</label>
+                <div class="jogRail">
+                  <input
+                    aria-label="平移滑动条"
+                    id="distanceRange"
+                    type="range"
+                    min="0.1"
+                    max="100"
+                    step="0.1"
+                    value="10"
+                  />
+                  <output for="distanceRange" data-unit=" mm">10</output>
+                  <div
+                    class="presets"
+                    role="group"
+                    aria-label="平移快捷步长"
+                    data-range="distanceRange"
+                  ></div>
+                </div>
+              </div>
+              <div class="slider">
+                <label for="angleRange">旋转</label>
+                <div class="jogRail">
+                  <input
+                    aria-label="旋转滑动条"
+                    id="angleRange"
+                    type="range"
+                    min="0.1"
+                    max="180"
+                    step="0.1"
+                    value="10"
+                  />
+                  <output for="angleRange" data-unit="°">10</output>
+                  <div
+                    class="presets"
+                    role="group"
+                    aria-label="旋转快捷步长"
+                    data-range="angleRange"
+                  ></div>
+                </div>
+              </div>
+            </div>
+            <div id="both" class="both"></div>
+            <section id="padView" class="motionView" hidden>
+              <div class="line padTools">
+                <div class="seg" id="planes" role="group" aria-label="坐标板模式">
+                  <button data-plane="XYZ">平移 XYZ</button>
+                  <button data-plane="RPY">旋转 RPY</button>
+                </div>
+                <div class="seg" id="gain" role="group" aria-label="坐标板量程">
+                  <button data-gain="5">±5</button>
+                  <button data-gain="50">±50</button>
+                  <button data-gain="100">±100</button>
+                </div>
+              </div>
+              <div class="padOptions">
+                <span id="padScale"></span>
+                <label><input type="checkbox" id="padSnap" checked />吸附轴线</label>
+                <label><input type="checkbox" id="padQuick" />松开即执行</label>
+              </div>
+              <div id="padArms"></div>
+            </section>
+            <section id="vectorView" class="motionView" hidden>
+              <div class="line vectorTools">
+                <div class="seg" id="vectorArm" role="group" aria-label="默认控制臂">
+                  <button data-arm="left">左臂</button>
+                  <button data-arm="right">右臂</button>
+                </div>
+                <div class="seg" id="vectorKind" role="group" aria-label="位姿模式">
+                  <button data-kind="rel">相对</button>
+                  <button data-kind="abs">绝对</button>
+                </div>
+              </div>
+              <div class="line vectorLegend">
+                <label for="vectors">X Y Z <small>mm</small>　R P W <small>°</small>　[G]　<small>0 闭合 · 1 张开</small></label>
+                <button class="light" id="vectorHelp">输入格式</button>
+              </div>
+              <textarea
+                id="vectors"
+                rows="4"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-label="六维向量或动作块"
+                placeholder="L 0 0 0 0 0 0 1&#10;R 0 0 0 0 0 0 1"
+              ></textarea>
+              <div class="line vectorEdits">
+                <button class="light" id="fillPose">当前位姿</button>
+                <button class="light" id="sampleChunk">动作块示例</button>
+                <button class="light" id="clearVector">清空</button>
+              </div>
+              <div id="vectorInfo" role="status"></div>
+              <div id="vectorPreview"></div>
+              <div id="vectorActions" class="line">
+                <small>Ctrl + Enter</small>
+                <button class="accent" id="runVector" disabled>执行</button>
+              </div>
+            </section>
+          </fieldset>
+          <div class="line" id="blockRun" hidden>
+            <span id="blockStatus" role="status"></span>
+            <progress id="blockProgress" value="0" max="1"></progress>
+            <button id="stopBlock">停止</button>
+          </div>
+        </aside>
+        <section class="card journal">
+          <div class="line">
+            <h3>运行日志</h3>
+            <span id="lamp" role="status" class="lamp busy">正在连接</span>
+            <button class="light" id="clearLog">清空</button>
+          </div>
+          <div id="events" role="log" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="picker">
+      <div class="modalhead">
+        <div class="pickerTitle">
+          <h1>选择仿真任务</h1>
+          <button
+            type="button"
+            id="pickerHelp"
+            aria-label="操作说明"
+            title="操作说明"
+            aria-haspopup="dialog"
+          >?</button>
+        </div>
+        <div class="line filters">
+          <input
+            id="search"
+            placeholder="搜索中文名称或任务 ID"
+            type="search"
+            aria-label="搜索任务"
+          />
+          <select id="proSplit" aria-label="数据划分" hidden>
+            <option value="">全部划分</option>
+            <option value="Training">训练集</option>
+            <option value="Held-out evaluation">留出评测</option>
+          </select>
+          <select id="variant" aria-label="配置类型">
+            <option value="">全部配置</option>
+            <option value="base">标准任务</option>
+            <option value="random">随机变体</option>
+          </select>
+        </div>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <div id="finder">
+        <section class="suites">
+          <h3>仿真平台</h3>
+          <button data-platform="liberopro" aria-pressed="false">
+            <time class="platformDate" datetime="2026-10" title="2026-10">2610</time>
+            <span>LIBERO-Pro 2.0</span>
+          </button>
+          <button data-platform="robocoliseum" aria-pressed="false">
+            <time class="platformDate" datetime="2026-08" title="2026-08">2608</time>
+            <span>RoboColiseum</span>
+          </button>
+          <button id="platform" data-platform="dojo" aria-pressed="true">
+            <time class="platformDate" datetime="2026-07" title="2026-07">2607</time>
+            <span>RoboDojo</span>
+          </button>
+          <button data-platform="ebench" aria-pressed="false">
+            <time class="platformDate" datetime="2026-06" title="2026-06">2606</time>
+            <span>EBench</span>
+          </button>
+          <button data-platform="lab" aria-pressed="false">
+            <time class="platformDate" datetime="2026-04" title="2026-04">2604</time>
+            <span>RoboLab</span>
+          </button>
+          <button data-platform="casa" aria-pressed="false">
+            <time class="platformDate" datetime="2026-02" title="2026-02">2602</time>
+            <span>RoboCasa365</span>
+          </button>
+          <button data-platform="twin" aria-pressed="false">
+            <time class="platformDate" datetime="2025-06" title="2025-06">2506</time>
+            <span>RoboTwin 2.0</span>
+          </button>
+          <button data-platform="libero" aria-pressed="false">
+            <time class="platformDate" datetime="2023-06" title="2023-06">2306</time>
+            <span>LIBERO</span>
+          </button>
+        </section>
+        <section class="categories">
+          <h3>任务类别</h3>
+          <div id="folders"></div>
+        </section>
+        <section class="taskList">
+          <h3>
+            <span>具体任务</span>
+            <small id="taskCount"></small>
+          </h3>
+          <div id="catalog"></div>
+        </section>
+        <section class="preview">
+          <h3>
+            <span id="previewHeading">初始画面</span>
+            <a
+              id="roboSimLink"
+              title="在新标签页浏览 RoboSim 数据集"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >RoboSim ↗</a>
+          </h3>
+          <div id="previewInfo">
+            <img id="previewFrame" alt="" />
+            <video
+              id="previewVideo"
+              controls
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="none"
+              hidden
+            ></video>
+            <div id="twinMedia" class="media-controls" hidden>
+              <button type="button" data-media="world">全局视角</button>
+              <button type="button" data-media="success">成功演示</button>
+              <button type="button" data-media="frame">数据集画面</button>
+              <label class="world-model">
+                <span>预览机型</span>
+                <select id="worldModel" title="仅切换预览机型，不改变仿真机型"></select>
+              </label>
+            </div>
+            <small class="ref" id="previewCaption">参考首帧 · 布局 0</small>
+            <h2 id="previewName"></h2>
+            <small id="previewId"></small>
+            <dl>
+              <dt>任务类别</dt>
+              <dd id="previewCategory"></dd>
+              <dt>机型</dt>
+              <dd id="previewRobot"></dd>
+              <dt id="cameraLabel" hidden>相机</dt>
+              <dd id="previewCamera" hidden>world</dd>
+              <dt class="nativeOnly">配置类型</dt>
+              <dd class="nativeOnly" id="previewVariant"></dd>
+              <dt class="layoutCount">布局数量</dt>
+              <dd class="layoutCount" id="previewCount"></dd>
+            </dl>
+          </div>
+          <p id="emptyPreview" hidden>无匹配</p>
+        </section>
+      </div>
+      <div class="line footer">
+        <b id="selection"></b>
+        <select id="proCase" aria-label="Perturbation" hidden></select>
+        <label>布局 <input
+            id="seed"
+            aria-label="布局"
+            type="range"
+            min="0"
+            max="49"
+            value="0"
+          />
+          <output for="seed">0</output>
+        </label>
+        <select id="standard" aria-label="任务模式">
+          <option value="no">自由练习 · 无上限</option>
+          <option value="yes">标准评测</option>
+        </select>
+        <button class="accent" id="open">启动任务　→</button>
+      </div>
+      <div id="opening" role="status"></div>
+    </dialog>
+
+    <dialog id="keys">
+      <div class="modalhead">
+        <h2>快捷键设置</h2>
+        <label><input type="checkbox" id="keysActive" />启用快捷键</label>
+        <button id="defaults">恢复默认</button>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <p id="keyNote"></p>
+      <div id="keyGrid"></div>
+    </dialog>
+
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="modalhead">
+        <h2 id="guideTitle"></h2>
+        <button type="button" id="guideCopy">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="13" height="13" rx="2" />
+            <path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1" />
+          </svg>
+          <span id="guideCopyText" aria-live="polite"></span>
+        </button>
+        <button type="button" class="close" aria-label="关闭" autofocus>×</button>
+      </div>
+      <textarea id="guideManual" aria-label="Markdown" readonly hidden></textarea>
+      <div id="guideBody"></div>
+    </dialog>
+
+    <dialog id="info">
+      <div class="modalhead">
+        <h2 id="infoTitle"></h2>
+        <button class="close" aria-label="关闭">×</button>
+      </div>
+      <pre></pre>
+    </dialog>
+
+    <dialog id="zoom">
+      <div class="zoomBar">
+        <span id="zoomTools"><b id="zoomName"></b></span>
+        <div class="zoomButtons">
+          <button id="zoomOut" aria-label="缩小">−</button>
+          <button id="zoomFit" title="恢复全图">1×</button>
+          <button id="zoomIn" aria-label="放大">+</button>
+          <button class="close" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div id="zoomView">
+        <div id="zoomLayer"><canvas width="640" height="480"></canvas></div>
+      </div>
+      <div class="zoomBar zoomFoot">
+        <span id="zoomHint">滚轮缩放 · 拖动平移 · 点击两点测距</span>
+        <span id="measureValue"></span>
+        <button class="light" id="clearMeasure" hidden>清除测量</button>
+      </div>
+    </dialog>
+    <script src="commands.js"></script>
+    <script src="wrist.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>

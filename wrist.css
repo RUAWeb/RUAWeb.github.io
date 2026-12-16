@@ -1,0 +1,944 @@
+/* The three views occupy the same resizable wrist pane. */
+.inputModes {
+  margin-top: 8px;
+  flex: none;
+}
+.inputModes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 4px;
+}
+.inputModes b {
+  font: 700 12px var(--mono);
+  color: #937e70;
+}
+.inputModes .on,
+.inputModes .on b {
+  color: var(--brick);
+}
+.inputModes button.on {
+  color: var(--brick);
+  border-color: #dca487;
+  background: #fffbf7;
+}
+.motionView {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  margin-top: 9px;
+}
+.motionView .seg {
+  padding: 2px;
+  min-width: 0;
+  border-radius: 7px;
+}
+.motionView .seg button {
+  padding: 5px 3px;
+  font-size: 12px;
+}
+.motionView .seg button.on {
+  color: #903d20;
+}
+.motionView .line {
+  gap: 7px;
+}
+.motionView button,
+.inputModes button {
+  min-width: 0;
+}
+.motionView button:disabled {
+  opacity: 0.48;
+}
+.motionView .light {
+  padding: 3px 1px;
+  font-size: 12px;
+}
+.padTools > div:first-child {
+  flex: 1.55;
+}
+.padTools > div:last-child {
+  flex: 1;
+}
+#gain button {
+  font: 600 12px/1.5 var(--mono);
+}
+.padOptions,
+.vectorLegend,
+.vectorEdits,
+#blockRun,
+#vectorActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: #79695e;
+}
+.padOptions label {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.padOptions input {
+  margin: 0 4px 0 0;
+}
+#padScale {
+  margin-right: auto;
+  font: 12px var(--mono);
+  color: #604f42;
+}
+#padArms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1;
+}
+.padArm {
+  --tone: #b85532;
+  --edge: #ebcabb;
+  --pad-bg: #fdf3eb;
+  --tick: #be7b5533;
+  --dark: #8c4128;
+}
+.padArm[data-side='right'] {
+  --tone: #5275b5;
+  --edge: #cedbec;
+  --pad-bg: #f1f5fb;
+  --tick: #5179b52c;
+  --dark: #34578e;
+}
+.padArm {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 9px;
+  gap: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--edge);
+  background: var(--pad-bg);
+  min-width: 0;
+}
+.padArm h3,
+.padArm .light {
+  color: var(--dark);
+}
+.padArm h3 {
+  font-size: 13px;
+}
+.padArm .line {
+  justify-content: space-between;
+}
+.padArm .light {
+  padding: 0 2px;
+  font-size: 11px;
+}
+.padSpace {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 142px;
+  container-type: size;
+  --rail: clamp(30px, 16cqw, 48px);
+  --side: min(100cqh, calc(100cqw - var(--rail) - 6px));
+}
+.planeBoard,
+.railBox {
+  height: var(--side);
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  color: var(--tone);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.planeBoard {
+  width: var(--side);
+  cursor: crosshair;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--tick) 1px, transparent 1px) 0 0/10% 10%,
+    linear-gradient(90deg, var(--tick) 1px, transparent 1px) 0 0/10% 10%,
+    #ffffffc7;
+}
+.planeBoard::before,
+.planeBoard::after {
+  content: '';
+  position: absolute;
+  opacity: 0.55;
+  background: currentColor;
+  pointer-events: none;
+}
+.planeBoard::before {
+  top: calc(50% - 0.5px);
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+.planeBoard::after {
+  left: calc(50% - 0.5px);
+  top: 0;
+  width: 1px;
+  height: 100%;
+}
+.padSpace i {
+  font: 600 11px var(--mono);
+  color: var(--dark);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.planeBoard i {
+  position: absolute;
+}
+.planeBoard .east {
+  right: 4px;
+  bottom: 52%;
+}
+.planeBoard .west {
+  left: 4px;
+  bottom: 52%;
+}
+.planeBoard .north {
+  top: 4px;
+  left: 52%;
+}
+.planeBoard .south {
+  bottom: 4px;
+  left: 52%;
+}
+.planeBoard svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.planeBoard line {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0.72;
+  vector-effect: non-scaling-stroke;
+}
+.planeBoard circle {
+  fill: currentColor;
+  stroke: white;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.planeBoard .dot,
+.axisRail span {
+  position: absolute;
+  pointer-events: none;
+  background: var(--tone);
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 5px color-mix(in srgb, var(--tone) 17%, transparent);
+}
+.planeBoard .dot {
+  border-radius: 50%;
+  width: 11px;
+  height: 11px;
+}
+.railBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--rail);
+  background: #ffffff9c;
+  padding-block: 4px;
+  gap: 10px;
+}
+.axisRail {
+  flex: 1;
+  position: relative;
+  border-radius: 6px;
+  width: 100%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.axisRail::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 1.5px);
+  border-radius: 6px;
+  background: currentColor;
+  opacity: 0.43;
+}
+.axisRail .railTick {
+  position: absolute;
+  left: 29%;
+  right: 29%;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.48;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.axisRail .railTick:is(:first-child, :nth-child(11)) {
+  left: 17%;
+  right: 17%;
+  opacity: 0.72;
+}
+.axisRail .railTick:nth-child(6) {
+  left: 0;
+  right: 0;
+  opacity: 0.8;
+}
+.axisRail span {
+  left: 50%;
+  top: var(--pos, 50%);
+  width: 57%;
+  height: 8px;
+  border-radius: 4px;
+}
+.padValues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px 5px;
+  font: 11px/1.25 var(--mono);
+  color: #776c63;
+}
+.padValues span {
+  display: grid;
+  text-align: center;
+  padding: 3px 0;
+  gap: 1px;
+  border-radius: 5px;
+}
+.padValues span.currentAxis {
+  background: #ffffffcf;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.padValues b {
+  font: 600 13px/1.25 var(--mono);
+  color: #574f47;
+}
+.padValues span:nth-child(n + 4) b::after {
+  content: '°';
+}
+.padValues .changed b {
+  color: var(--dark);
+}
+.padValues .offScale b {
+  text-decoration: underline dotted;
+}
+.padActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 4px;
+}
+.padActions button {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 1px;
+  border-color: var(--edge);
+}
+.padActions .applyPad {
+  font-weight: 600;
+  background: var(--tone);
+  border-color: var(--tone);
+  color: white;
+}
+.padActions .applyPad:enabled:hover {
+  filter: brightness(0.92);
+  background: var(--tone);
+  border-color: var(--tone);
+}
+#controls:disabled .axisRail {
+  pointer-events: none;
+}
+.vectorTools > div {
+  flex: 1;
+}
+.vectorLegend label {
+  font: 600 13px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+.vectorLegend small {
+  font-weight: 400;
+}
+.vectorLegend .light,
+.vectorEdits button:last-child {
+  margin-left: auto;
+}
+#vectors {
+  resize: none;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 89px;
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #d8cabc;
+  background: #fffdfa;
+  color: #322b25;
+  font: 14px/1.65 var(--mono);
+  scrollbar-width: thin;
+}
+#vectors:focus {
+  border-color: var(--orange);
+  outline: 2px solid #de8e652f;
+}
+#vectors[aria-invalid='true'] {
+  border-color: #be5032;
+}
+#vectors::placeholder {
+  color: #a69487;
+}
+.vectorEdits {
+  margin-top: -3px;
+}
+#vectorView .vectorEdits {
+  gap: 15px;
+}
+#vectorInfo {
+  font-size: 12px;
+  color: #75675a;
+}
+#vectorInfo.invalid {
+  color: #ac4027;
+}
+#vectorPreview {
+  display: grid;
+  gap: 4px;
+  font: 12px var(--mono);
+  min-height: 45px;
+}
+#vectorPreview:empty {
+  min-height: 0;
+}
+.vectorRow {
+  display: grid;
+  grid-template-columns: 25px repeat(7, minmax(0, 1fr));
+  padding: 6px 4px;
+  background: #f7eee6;
+  border-radius: 6px;
+  align-items: center;
+  gap: 3px;
+}
+.vectorRow[data-side='right'] {
+  background: #eef2fa;
+  color: #36588c;
+}
+.vectorRow span {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vectorRow span b {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.vectorRow strong {
+  text-align: center;
+  color: var(--brick);
+}
+.vectorRow[data-side='right'] strong {
+  color: #36588c;
+}
+#vectorActions,
+#blockRun {
+  justify-content: space-between;
+  gap: 12px;
+}
+#vectorActions .accent {
+  flex: 1;
+  max-width: 72%;
+  font-weight: 600;
+}
+#blockRun {
+  margin-top: 8px;
+  flex: none;
+}
+#blockProgress {
+  accent-color: var(--orange);
+  flex: 1;
+  min-width: 25px;
+  height: 6px;
+}
+#stopBlock {
+  color: #a2331c;
+  border-color: #dc997d;
+  background: #fff4ef;
+  min-width: 100px;
+  font-weight: 600;
+}
+#controls .motionView button:disabled {
+  opacity: 0.48;
+}
+#controls.inFlight .motionView button:disabled {
+  opacity: 1;
+}
+#controls:disabled .planeBoard {
+  pointer-events: none;
+}
+@container controls (height < 550px) {
+  .motionView {
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .padArm {
+    gap: 4px;
+    padding: 5px 7px;
+  }
+  .padSpace {
+    min-height: 122px;
+  }
+  .padValues {
+    font-size: 11px;
+    line-height: 1.33;
+  }
+  .inputModes {
+    margin-top: 6px;
+  }
+  #controls > .title {
+    display: none;
+  }
+}
+@container controls (height < 475px) {
+  .inputModes button {
+    padding: 3px;
+  }
+  #controls .jogs {
+    min-height: 108px;
+  }
+  #controls .panel .grip .openingRow {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  #controls .panel .grip button {
+    min-height: 28px;
+    height: 28px;
+  }
+  #sliders .slider + .slider {
+    margin-top: 0;
+  }
+}
+@container controls (width < 455px) {
+  .padOptions,
+  .padTools .seg button,
+  #padScale,
+  #vectorPreview {
+    font-size: 11px;
+  }
+  .motionView .seg button {
+    padding-inline: 1px;
+  }
+  .padValues {
+    gap: 2px 4px;
+    font-size: 11px;
+  }
+  .padArm {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 960px) {
+  .padSpace {
+    height: clamp(132px, 40vw, 275px);
+    flex: none;
+  }
+  #vectors {
+    flex: none;
+    height: 160px;
+  }
+  .motionView {
+    gap: 6px;
+  }
+}
+@media (max-width: 490px) {
+  .inputModes button {
+    gap: 4px;
+    padding: 4px 1px;
+    font-size: 12px;
+  }
+  .padTools,
+  .padOptions {
+    flex-wrap: wrap;
+  }
+  .padOptions,
+  #padScale,
+  .padTools .seg button,
+  .padValues,
+  #vectorPreview {
+    font-size: 10px;
+  }
+  .padOptions {
+    gap: 5px;
+  }
+  .padTools .seg button,
+  .vectorTools .seg button {
+    padding-inline: 1px;
+  }
+  .padArm {
+    padding: 5px;
+    gap: 5px;
+  }
+  .padValues {
+    gap: 2px 4px;
+  }
+  .padOptions input {
+    width: 12px;
+    height: 12px;
+  }
+  .vectorLegend label {
+    font-size: 12px;
+  }
+  .vectorRow {
+    grid-template-columns: 15px repeat(7, minmax(0, 1fr));
+    padding-inline: 2px;
+  }
+}
+#vectorInfo {
+  overflow-wrap: anywhere;
+}
+.single-arm #both,
+.single-arm #padArms {
+  grid-template-columns: minmax(0, 1fr);
+}
+.single-arm #vectorArm {
+  flex: 0 0 auto;
+}
+@container controls (height < 475px) {
+  .padValues span {
+    padding: 2px 0;
+    font-size: 10px;
+  }
+  .padValues b {
+    font-size: 12px;
+  }
+  .padSpace {
+    min-height: 112px;
+  }
+  .padActions button {
+    min-height: 28px;
+  }
+}
+@container controls (width < 440px) {
+  .padActions button,
+  #planes button,
+  #gain button {
+    font-size: 11px;
+  }
+  .padSpace i {
+    font-size: 10px;
+  }
+  .padActions {
+    gap: 3px;
+  }
+}
+@media (max-width: 490px) {
+  .padActions button,
+  #planes button,
+  #gain button,
+  .padSpace i {
+    font-size: 10px;
+  }
+  .padActions {
+    gap: 2px;
+  }
+  .padValues b {
+    font-size: 12px;
+  }
+  .padSpace {
+    min-height: 100px;
+    height: 36vw;
+  }
+}
+
+/* Coordinate pads and vector editor use the same arm colors as the key controls. */
+[data-theme='dark'] .inputModes b {
+  color: var(--muted);
+}
+[data-theme='dark'] .inputModes .on b {
+  color: var(--orange);
+}
+[data-theme='dark']
+  :is(.padOptions, .vectorLegend, .vectorEdits, #blockRun, #vectorActions, #vectorInfo, #padScale) {
+  color: var(--muted);
+}
+[data-theme='dark'] .padArm {
+  --tone: var(--orange);
+  --edge: var(--left-edge);
+  --pad-bg: var(--left-bg);
+  --dark: var(--tone);
+  --tick: #f59c781e;
+  --board: #211e1b;
+  --rim: #584b41;
+}
+[data-theme='dark'] .padArm[data-side='right'] {
+  --tone: var(--blue);
+  --edge: var(--right-edge);
+  --pad-bg: var(--right-bg);
+  --tick: #95bff51e;
+  --board: #1f2022;
+  --rim: #47515f;
+}
+[data-theme='dark'] .padArm .light,
+[data-theme='dark'] .padValues {
+  color: var(--muted);
+}
+[data-theme='dark'] .padArm .light:enabled:hover {
+  color: var(--tone);
+}
+[data-theme='dark'] .planeBoard,
+[data-theme='dark'] .railBox {
+  background-color: var(--board);
+  box-shadow: inset 0 0 0 1px var(--rim);
+}
+[data-theme='dark'] .planeBoard circle {
+  stroke: var(--board);
+}
+[data-theme='dark'] .planeBoard .dot,
+[data-theme='dark'] .axisRail span {
+  box-shadow:
+    0 0 0 2px var(--board),
+    0 0 0 5px color-mix(in srgb, var(--tone) 20%, transparent);
+}
+[data-theme='dark'] .padValues span.currentAxis {
+  background: var(--board);
+  box-shadow: none;
+}
+[data-theme='dark'] .padValues b {
+  color: var(--ink);
+}
+[data-theme='dark'] .padValues .changed b {
+  color: var(--tone);
+}
+[data-theme='dark'] .padActions .applyPad {
+  color: #201915;
+}
+[data-theme='dark'] .padActions button:not(.applyPad):hover:enabled {
+  border-color: var(--tone);
+}
+[data-theme='dark'] #vectors {
+  background: var(--field);
+  border-color: var(--field-edge);
+  color: var(--ink);
+}
+[data-theme='dark'] #vectors:focus {
+  border-color: var(--orange);
+}
+[data-theme='dark'] #vectors[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+[data-theme='dark'] #vectorInfo.invalid {
+  color: var(--danger);
+}
+[data-theme='dark'] .vectorRow {
+  background: var(--warm);
+}
+[data-theme='dark'] .vectorRow[data-side='right'] {
+  background: #2c3544;
+  color: #d5e6ff;
+}
+[data-theme='dark'] .vectorRow[data-side='right'] strong {
+  color: var(--blue);
+}
+
+/* The quick guide shares the input examples with the copied Markdown. */
+#picker .pickerTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#pickerHelp {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 700;
+  color: var(--brick);
+}
+#guide {
+  width: min(704px, 94vw);
+  max-height: 91dvh;
+  overflow: hidden;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+#guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+#guide .modalhead {
+  padding: 14px 20px;
+  margin: 0;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: nowrap;
+}
+#guideTitle {
+  margin-right: auto;
+  font-size: 18px;
+  line-height: 1.25;
+}
+#guideCopy {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--warm);
+  border-color: transparent;
+  color: var(--brick);
+}
+#guideCopy:hover {
+  border-color: var(--orange);
+}
+#guideCopy svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+#guideBody {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 22px;
+}
+#guideBody section,
+#guideBody details {
+  padding: 14px 0;
+}
+#guideBody > * + * {
+  border-top: 1px solid var(--line);
+}
+#guideBody h3,
+#guideBody summary {
+  font-weight: 650;
+  font-size: 15px;
+}
+#guideBody summary {
+  cursor: pointer;
+  color: var(--brick);
+}
+#guideBody dl {
+  display: grid;
+  gap: 8px;
+  margin: 9px 0 0;
+}
+#guideBody dl > div {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+}
+#guideBody dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+#guideBody dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#guideBody code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--warm);
+  font: 600 13px var(--mono);
+  color: var(--brick);
+  white-space: nowrap;
+}
+#guideBody .guideSample {
+  display: flex;
+  align-items: center;
+  gap: 5px 10px;
+  flex-wrap: wrap;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  justify-content: space-between;
+}
+#guideBody .guideSample code {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  line-height: 1.7;
+  font-size: 14px;
+  user-select: all;
+}
+#guideBody .guideSample button {
+  font-size: 12px;
+  padding: 4px 8px;
+  color: var(--brick);
+}
+#guideManual {
+  display: block;
+  margin: 10px 18px;
+  height: 85px;
+  flex: none;
+  resize: vertical;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  font: 12px var(--mono);
+}
+@media (max-width: 560px) {
+  #guide .modalhead {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+  #guideTitle {
+    font-size: 15px;
+  }
+  #guideCopy {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #guideBody {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  #guideBody dl > div {
+    display: block;
+  }
+  #guideBody dt {
+    color: var(--brick);
+    margin-bottom: 2px;
+  }
+  #guideBody code {
+    white-space: normal;
+  }
+  #guideBody .guideSample code {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 561px) and (max-height: 760px) {
+  #guide .modalhead {
+    padding-block: 9px;
+  }
+  #guideBody {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #guideBody section,
+  #guideBody details {
+    padding-block: 11px;
+  }
+  #guideBody dl {
+    margin-top: 7px;
+    gap: 6px;
+  }
+}
